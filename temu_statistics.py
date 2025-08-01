@@ -85,8 +85,6 @@ if not temu_base_df.empty:
     temu_base_df = temu_base_df[temu_base_df['单号'].notna() & temu_base_df['单号'].astype(str) != '']
 
 temu_df = temu_df[temu_df['单号'].notna() & temu_df['单号'].astype(str) != '']
-if not temu_base_df.empty:
-    temu_df = temu_df[~temu_df['单号'].isin(temu_base_df['单号'])]
 
 working_df = pd.DataFrame()
 if os.path.exists('temp_working.xlsx'):
@@ -96,8 +94,8 @@ if os.path.exists('temp_working.xlsx'):
 else:
     working_df = temu_base_df.copy() if not temu_base_df.empty else pd.DataFrame()
 
-combined_df = pd.concat([working_df, temu_df], ignore_index=True).drop_duplicates(keep='last')
-
+combined_df = pd.concat([working_df, temu_df, temu_base_df], ignore_index=True)\
+                 .drop_duplicates(subset=['单号', '产品'], keep='last')
 if '标准产品' in combined_df.columns:
     combined_df['标准产品'] = combined_df['标准产品'].fillna("").astype(str).str.strip()
     combined_df['产品'] = combined_df.apply(
